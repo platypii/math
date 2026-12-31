@@ -1,0 +1,319 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\DeclareMathOperator{\per}{per}
+\newcommand{\E}{\mathbb E}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\title{\Large The Berkowitz--Devlin conjecture on large permanents}
+\author{Kenny Daniel\\\small\texttt{platypii@gmail.com}}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+\noindent
+Let $d=\sum_i(1-\max_j\abs{a_{ij}})$ for a complex contraction $A$.
+We prove the Berkowitz--Devlin conjecture with $\abs{\per A}\le e^{-d/5}$.
+When $\abs{\per A}$ is bounded away from zero, this improves
+$d=O(\sqrt n)$ to $d=O(1)$. Sampling columns at random reduces the proof
+to a moment estimate for a shifted sum of independent biased signs.
+For the free boson quenches of Kagamihara et al., the second R\'enyi
+entropy divided by twice the particle number is at least one fifth of
+the mean row deficit.
+\end{abstract}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+
+A permutation matrix has permanent one. If $\abs{\per A}$ is large
+for a contraction $A$, how many rows can lack an entry of modulus close to one?
+
+Let $A=(a_{ij})$ be a complex $n\times n$ matrix with $\norm A_{2\to2}\le1$.
+Write $m_i=\max_j\abs{a_{ij}}$ and $d=\sum_i(1-m_i)$.
+Berkowitz and Devlin \cite[Theorem~2(ii)]{BD} proved
+$\abs{\per A}\le 2\exp(-cd^2/n)$ for an absolute $c>0$.
+Their Conjecture~1 asks for $\abs{\per A}\le f(n)e^{-Cd}$ with $C>0$
+and $f$ polynomial. The prefactor disappears on taking direct sums.
+For $k$ copies the conjecture gives $\abs{\per A}^k\le f(kn)e^{-Ckd}$,
+and $f(kn)^{1/k}\to1$.
+
+\begin{theorem}\label{main}
+Every complex contraction $A$ satisfies
+\[
+  \abs{\per A}\le \exp\!\left(-\frac15\sum_i(1-m_i)\right).
+\]
+\end{theorem}
+
+If $\abs{\per A}\ge1/2$, then $d\le5\log 2<3.5$. Hence at most 34 rows
+have $m_i\le0.9$. The remaining rows attain their maxima in distinct columns, since
+each column has squared norm at most one.
+
+For $0\le A\le I$, Kripner et al.\ \cite[Theorem~1.3]{Kri}
+proved $\per A\le e^{-\operatorname{tr}(I-A)/68}$, where $\operatorname{tr}(I-A)\ge d$.
+For unitary $A$, Ercan's inequality \cite[Theorem~2]{Ercan} applied to $A/\sqrt2$
+gives $\abs{\per A}\le1$. Theorem~\ref{main} quantifies the loss when $d>0$.
+
+For the $4\times4$ all-ones matrix $J$, the orthogonal reflection $I-J/2$
+has $d=2$. Grouping permutations by the number of points moved gives
+$\per(I-J/2)=(1+6-8+9)/16=1/2$. Thus any universal $C$ must satisfy
+$1/2\le e^{-2C}$, or $C\le(\log 2)/2\approx0.3466$.
+
+\textit{Proof idea.}
+Taking absolute values term by term loses cancellation. For the unitary
+Fourier matrix this gives $n!\,n^{-n/2}$, which grows without bound.
+We sample columns independently with probability $p$. To preserve
+cancellation, we sum over bijections from the sampled columns to each
+fixed row set before taking the squared modulus.
+
+We track the expected logarithm of a weighted sum of these squares.
+The endpoints $p=0,1$ isolate the empty minor and the full permanent.
+In the derivative, Xu's cancellation identity \cite[Lemma~2.1(a)]{Xu}
+reduces the effect of the random column choices to one sum per row.
+We choose row weights to control the second moments, giving $C=1/6$.
+The fourth and sixth moments quantify the slack in Cauchy--Schwarz
+and raise $C$ to $1/5$.\footnote{The Lean file
+\texttt{Minors.lean} proves Theorem~\ref{main}, Lemma~\ref{signs} and
+the reflection bound. It computes the moments by adding one sign at a time.}
+
+\newpage
+\begin{proof}
+Assume $\per A\ne0$. Include each column independently with probability
+$p$ in a set $S$. For a row set $T$, the permanent $\per A[T,S]$ sums products
+over bijections from $S$ to $T$. It is zero for unequal sizes and one
+when both sets are empty.
+
+Give row $i$ a smooth weight $R_i(p)>0$ with $R_i(0)=R_i(1)$.
+Set $\varepsilon_i(T)=1$ if row $i$ is free ($i\notin T$) and $-1$ otherwise.
+In the orthonormal basis $(e_T)$ indexed by row sets, define
+\[
+ v_S(T)=\per A[T,S]\prod_i R_i^{\varepsilon_i(T)/4},\qquad
+ H_S=\norm{v_S}^2,\qquad F(p)=\E_p\log H_S.
+\]
+Expanding $\per A$ along $S$ shows that some $\per A[T,S]$ is nonzero,
+so $H_S>0$. Only the empty row set contributes at $p=0$ and only the full
+set at $p=1$. Thus
+\begin{equation}\label{endpoints}
+ F(1)-F(0)=2\log\abs{\per A}-\sum_i\log R_i(0).
+\end{equation}
+
+\textit{Differentiating.}
+For fixed $S$ put $u=v_S/\norm{v_S}$. Define the ratio for adding
+column $j$ and the mean sign of row $i$ under the law $\Pr(T)=\abs{u(T)}^2$ by
+\[
+ r_j=\frac{H_{S\cup\{j\}}}{H_{S\setminus\{j\}}},\qquad
+ z_i=\sum_T\varepsilon_i(T)\abs{u(T)}^2.
+\]
+Fix the weights and all column choices except $j$. The conditional mean of
+$\log H_S$ has slope $\log r_j$ in the inclusion probability of $j$.
+At fixed $S$, differentiating the weights contributes $z_i R_i'/(2R_i)$ per row.
+Thus
+\begin{equation}\label{derivative}
+ F'(p)=\E_p\left[\sum_j\log r_j+\sum_i\frac{R_i'}{2R_i}z_i\right].
+\end{equation}
+Since $\log r_j\le r_j-1$, it suffices to bound $\sum_j r_j$.
+
+\textit{Adding a column.}
+Let $U_i e_T=e_{T\cup\{i\}}$ if $i$ is free and zero otherwise.
+Using row $i$ changes its weight from $R_i^{1/4}$ to $R_i^{-1/4}$.
+Expanding along column $j$ therefore gives
+\[
+ v_{S\cup\{j\}}=C_jv_{S\setminus\{j\}},\qquad
+ C_j=\sum_i\frac{a_{ij}}{\sqrt{R_i}}U_i.
+\]
+If $j\notin S$, then $r_j=\norm{C_j u}^2$. For $j\in S$ we use the adjoint to keep the same $u$.
+\[
+ H_S=\abs{\langle C_j^*v_S,v_{S\setminus\{j\}}\rangle}
+ \le \norm{C_j^*v_S}\sqrt{H_{S\setminus\{j\}}},
+ \qquad\text{so}\qquad r_j\le\norm{C_j^*u}^2.
+\]
+To sum both bounds over \emph{all} columns, write the indicator
+$X_j=\mathbf1_{\{j\in S\}}$ as $p+(X_j-p)$. Then
+\begin{equation}\label{center}
+ r_j\le (1-p)\norm{C_ju}^2+p\norm{C_j^*u}^2
+       -(X_j-p)\big(\norm{C_ju}^2-\norm{C_j^*u}^2\big).
+\end{equation}
+
+\textit{Summing over columns.}
+Under $\Pr(T)=\abs{u(T)}^2$, row $i$ is free with probability
+$\norm{U_i u}^2=(1+z_i)/2$ and used with probability $\norm{U_i^*u}^2=(1-z_i)/2$.
+Applying the contractions $A^\top$ and $A^*$ to
+$(U_i u/\sqrt{R_i})_i$ and $(U_i^*u/\sqrt{R_i})_i$ coordinatewise gives
+\[
+ \sum_j\norm{C_ju}^2\le\sum_i\frac{1+z_i}{2R_i},\qquad
+ \sum_j\norm{C_j^*u}^2\le\sum_i\frac{1-z_i}{2R_i}.
+\]
+The last term of \eqref{center} need not average to zero since $u$ depends on $X_j$.
+But the cross terms cancel by $U_i^*U_k=U_kU_i^*$ for $i\ne k$. The diagonal operator
+$U_i^*U_i-U_iU_i^*$ multiplies $e_T$ by $\varepsilon_i(T)$. Thus
+\[
+ \norm{C_ju}^2-\norm{C_j^*u}^2
+ =\langle u,(C_j^*C_j-C_jC_j^*)u\rangle
+ =\sum_i\frac{\abs{a_{ij}}^2}{R_i}z_i.
+\]
+
+\newpage
+\textit{Reducing to one row.}
+Put $B_i=\sum_j\abs{a_{ij}}^2(X_j-p)$. The last term in \eqref{center}
+sums to $-\sum_i B_i z_i/R_i$. Substituting the bounds into \eqref{derivative}
+and using $\log r_j\le r_j-1$ gives
+\[
+ F'(p)\le\sum_i\left(\frac{1+\E_p[(1-2p+R_i'-2B_i)z_i]}{2R_i}-1\right).
+\]
+Since $\abs{z_i}\le1$, integration and \eqref{endpoints} bound
+$-2\log\abs{\per A}$ from below by the sum over rows of
+\begin{equation}\label{row}
+ -\log R_i(0)+\int_0^1
+ \left(1-\frac{1+\E_p\abs{1-2p+R_i'-2B_i}}{2R_i}\right)dp .
+\end{equation}
+Our target for row $i$ is $2(1-m_i)/5$.
+
+\textit{Choosing the weights.}
+Write $m=m_i>0$, $\delta=1-m$, $q=p(1-p)$ and $b_j=\abs{a_{ij}}^2/m$.
+The row norm bound and independence give
+\[
+ 0\le b_j\le m,\qquad
+ \sum_j b_j^2\le\sum_j\abs{a_{ij}}^2\le1,\qquad
+ \E_p B_i=0,\quad \E_p B_i^2=m^2q\sum_j b_j^2\le m^2q.
+\]
+To bound the expectation in \eqref{row} by $m$, choose
+$R_i'=-\delta(1-2p)$. This scales the mean to $m(1-2p)$ while leaving
+the variance unchanged. Taking $x=1/5+q$ and $R_i=1-\delta x$ gives
+\[
+ 1-2p+R_i'-2B_i=mY,\qquad
+ Y=1-2p-2\sum_j b_j(X_j-p).
+\]
+Since $\E_pY^2\le(1-2p)^2+4q=1$, Cauchy--Schwarz gives
+$\E_p\abs Y\le1$. Write $L(p)=1-\E_p\abs Y$ for the slack.
+With $f(t)=(1-\delta t)^{-1}$ we have $-\log R_i(0)=\delta\int_0^{1/5}f(t)\,dt$
+and $2R_i-1-m=2\delta(1/2-x)$. Hence \eqref{row} equals
+\begin{equation}\label{gain}
+ \delta\left[\int_0^{1/5}f(t)\,dt+\int_0^1(1/2-x)f(x)\,dp\right]
+ +\frac m2\int_0^1 L(p)f(x)\,dp.
+\end{equation}
+
+\textit{From $1/6$ to $1/5$.}
+Since $1/5\le x\le9/20$, both integrals in brackets have nonnegative
+weights. Their total mass and first moment are
+\[
+ \frac15+\int_0^1(1/2-x)\,dp=\frac13,\qquad
+ \int_0^{1/5}t\,dt+\int_0^1(1/2-x)x\,dp=\frac{19}{300}.
+\]
+Using only $f\ge1$ and $L\ge0$ gives at least $\delta/3$ per row, hence $C=1/6$.
+
+For $C=1/5$ we sharpen both estimates. The weighted mean of the arguments
+of $f$ is $a=19/100$. By convexity the bracket is at least $f(a)/3$.
+The shift $1/5$ ensures $x\ge a$, so $f(x)\ge f(a)$ in the last integral too.
+
+If $b_j=1$ for some $j$, then $Y=1-2X_j$ and $L(p)=0$.
+When $m<1$, the following lemma bounds the average slack away from zero.
+
+\begin{lemma}\label{signs}
+Let $0\le b_j\le m\le1$ with $\sum_j b_j^2\le1$. For independent
+Bernoulli$(p)$ variables $X_j$, the variable $Y=1-2p-2\sum_j b_j(X_j-p)$
+satisfies $\int_0^1(1-\E_p\abs Y)\,dp\ge\frac{2}{25}(1-m^2)$.
+\end{lemma}
+
+Since $1-m^2=\delta(1+m)$, the contribution \eqref{gain} is at least
+\[
+ f(a)\left(\frac{\delta}3+\frac m2\int_0^1 L(p)\,dp\right)
+ \ge\frac{\delta}{1-19\delta/100}\left(\frac13+\frac{m(1+m)}{25}\right)
+ \ge\frac{2\delta}{5}.
+\]
+The last inequality follows from $30m^2-27m+7>0$. Summing over the rows
+proves Theorem~\ref{main}.
+\end{proof}
+
+\newpage
+\setlength{\parskip}{3pt plus 1pt minus 2pt}
+\setlength{\abovedisplayskip}{6pt plus 2pt minus 3pt}
+\setlength{\belowdisplayskip}{6pt plus 2pt minus 3pt}
+\begin{proof}[Proof of Lemma~\ref{signs}]
+If $m=0$ the integral is $1/2$. Otherwise add independent terms
+$-2b_j(X_j-p)$ with $0\le b_j\le m$ until $\sum_j b_j^2=1$.
+By conditional Jensen this can only increase $\E_p\abs Y$.
+
+Write $\langle W\rangle=\int_0^1\E_p W\,dp$. Now $\E_p Y^2=1$, so
+$2(1-\langle\abs Y\rangle)=\langle(\abs Y-1)^2\rangle$.
+Multiply $(1+x)^2(10-x^2)\le54$ for $x\ge0$ (maximum at $2$)
+by $(x-1)^2$ and average at $x=\abs Y$ to get
+\[
+ 108(1-\langle\abs Y\rangle)
+ \ge\langle(Y^2-1)^2(10-Y^2)\rangle
+ =12(\langle Y^4\rangle-1)-(\langle Y^6\rangle-1).
+\]
+
+For $0<p<1$ write $u=1-2p=\tanh s$. Each sign $\xi_j=1-2X_j$ has
+$\E_p e^{t\xi_j}=\cosh(s+t)/\cosh s$, so its cumulants
+$c_k=(d/ds)^k\log\cosh s$ satisfy $c_1=u$ and $c_{k+1}=(1-u^2)c_k'(u)$.
+By independence, $Y=u+\sum_j b_j(\xi_j-u)$ has cumulants $\kappa_1=u$ and
+$\kappa_k=P_k c_k$ for $k\ge2$, where $P_k=\sum_j b_j^k$.
+
+The moments $M_n=\E_pY^n$ satisfy $M_0=1$ and
+$M_{n+1}=\sum_{j=0}^n\binom nj\kappa_{j+1}M_{n-j}$
+\cite[\S\S 2.3--2.5]{McC}. With $\kappa_2=1-u^2$ this gives
+\[
+ M_6=15-30u^4+16u^6+20u(3-2u^2)\kappa_3
+     +15\kappa_4+10\kappa_3^2+6u\kappa_5+\kappa_6.
+\]
+Since $u$ is uniform on $[-1,1]$, averaging with $\langle u^{2j}\rangle=1/(2j+1)$ gives
+\begin{align*}
+ \langle Y^4\rangle-1&=\tfrac8{15}(3-2P_3-P_4),\\
+ \langle Y^6\rangle-1&=\tfrac8{21}(27-30P_3-21P_4+8P_3^2+12P_5+4P_6),\\
+ 108(1-\langle\abs Y\rangle)&\ge
+ \tfrac8{105}(117-18P_3+21P_4-40P_3^2-60P_5-20P_6).
+\end{align*}
+By $P_3^2\le P_2P_4=P_4$ and $P_k\le m^{k-2}$ for $k\ge2$, the expression in parentheses is at least
+\[
+ 117-18m-19m^2-60m^3-20m^4
+ =(1-m)(117+99m+80m^2+20m^3)\ge114(1-m^2),
+\]
+since $3-15m+80m^2>0$. Now $8\cdot114/(105\cdot108)>2/25$, as required.
+\end{proof}
+
+\textbf{Free boson quenches.}
+For Mott insulator and charge density wave quenches, Kagamihara et al.\
+\cite[eqs.~(17)--(20)]{Kag} express the second R\'enyi entropy $S_2$
+via the single-particle overlap matrix $Z$ as
+\[
+ e^{-S_2}=\per A_Z,\qquad
+ A_Z=\begin{pmatrix}I-Z&Z\\ Z&I-Z\end{pmatrix},\qquad 0\le Z\le I.
+\]
+On $(v,v)$ and $(v,-v)$, $A_Z$ acts by $I$ and $I-2Z$, so it is a contraction.
+For $N$ particles let $g$ be the mean of its $2N$ row maxima in modulus.
+Since $d=2N(1-g)$, Theorem~\ref{main} gives $S_2/(2N)\ge(1-g)/5$,
+the linear improvement over $10^{-5}(1-g)^2$ anticipated in
+\cite[eqs.~(37)--(38)]{Kag}.
+
+In the two-site Mott quench with hopping $h$ at $ht=\pi/4$, the first-site
+amplitudes are $(1,i)/\sqrt2$. Rephasing gives $Z_{ij}=1/2$ for all $i,j$.
+Conjugating $A_Z$ by $\operatorname{diag}(I,-I)$ gives the reflection
+$I-J/2$, so even here the coefficient is at most $(\log 2)/2$.
+
+\textbf{Acknowledgment.} OpenAI Codex assisted with the research, proofs and writing.
+
+\small
+\setlength{\parskip}{0pt}
+\begin{thebibliography}{6}
+\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}
+\bibitem{BD} R. Berkowitz and P. Devlin.
+\href{https://arxiv.org/abs/1606.07474}{A stability result using the matrix norm to bound the permanent}.
+\emph{Israel J. Math.} 224 (2018), 437--454.
+\bibitem{Ercan} E. Ercan.
+\href{https://hexagonmath.org/2612.08380v1}{All fixed moments of the Haar permanent and the law of a square block}.
+Hexagon:2612.08380v1 (2026).
+\bibitem{Kag} D. Kagamihara et al.
+\href{https://arxiv.org/abs/2207.08353}{R\'enyi entanglement entropy after a quantum quench starting from insulating states in a free boson system}.
+\emph{Phys. Rev. A} 107 (2023), 033305.
+\bibitem{Kri} M. Kripner et al.
+\href{https://hexagonmath.org/2610.00270v1}{Linear trace-deficit decay for permanents of positive semidefinite contractions}.
+Hexagon:2610.00270v1 (2026).
+\bibitem{McC} P. McCullagh.
+\href{https://www.stat.uchicago.edu/~pmcc/tensorbook/edition2.pdf}{\emph{Tensor Methods in Statistics}}. Dover, 2018.
+\bibitem{Xu} R. Xu.
+\href{https://hexagonmath.org/2612.04676v1}{A sharp joint Carlen--Lieb--Loss inequality for the permanent and determinant of complex matrices}.
+Hexagon:2612.04676v1 (2026).
+\end{thebibliography}
+\end{document}
